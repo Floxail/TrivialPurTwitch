@@ -1,6 +1,10 @@
 $input-btn-focus-box-shadow: none;
 $input-btn-focus-width: 0;
 $btn-transition: none;
+// N'encoder que `#` dans les SVG inline de Bootstrap : le svgo de CRA ne sait pas
+// parser `%3csvg` (avertissements SvgoParserError au build). `<`, `>`, `(`, `)`
+// sont valides tels quels dans une url("data:...") entre guillemets.
+$escaped-characters: (("#", "%23"),);
 
 @import '~bootstrap/scss/bootstrap';
 
