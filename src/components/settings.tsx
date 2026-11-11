@@ -103,7 +103,6 @@ const Settings = () => {
             <Form.Select required className="form-control" value={scoreCommandMode} onChange={(e) => { setScoreCommandMode(+(e.target.value)); }}>
               <option value={TwitchMode.Disabled}>Désactivé</option>
               <option value={TwitchMode.Channel}>Le bot doit repondre dans le tchat</option>
-              <option value={TwitchMode.Whisper}>Le bot doit repondre dans les DM</option>
             </Form.Select>
           </Form.Group>
           <Form.Group className="mb-3" controlId="formGroupChatNotifications">

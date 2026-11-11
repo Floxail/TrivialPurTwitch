@@ -7,7 +7,6 @@ const themeNames = ['dark', 'light'];
 export enum TwitchMode {
   Disabled = 0,
   Channel = 1,
-  Whisper = 2
 }
 
 type SettingsData = {
@@ -63,6 +62,12 @@ export const useSettingsStore = create<SettingsData & ExtraSettingsData & Action
     }),
     {
       name: 'settings_storage',
+      // v1 : mode « chuchotement » (2) retiré avec le scope whispers:edit → bascule sur le tchat
+      version: 1,
+      migrate: (persisted: any) => {
+        if (persisted?.scoreCommandMode === 2) persisted.scoreCommandMode = TwitchMode.Channel;
+        return persisted;
+      },
       onRehydrateStorage: () => {
         return (state, error) => {
           if (!error && state) {

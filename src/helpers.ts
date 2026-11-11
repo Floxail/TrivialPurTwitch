@@ -74,7 +74,7 @@ export function startTwitchLogin(returnPath?: string): void {
   window.location.href = 'https://id.twitch.tv/oauth2/authorize' +
     '?client_id=' + process.env.REACT_APP_TWITCH_CLIENT_ID +
     '&redirect_uri=' + encodeURIComponent(getAppHomeURL() + '/callback') +
-    '&scope=chat:read+chat:edit+whispers:edit' +
+    '&scope=chat:read+chat:edit' +
     '&force_verify=false' +
     '&response_type=token' +
     '&state=' + state;

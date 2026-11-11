@@ -443,11 +443,7 @@ const Quiz = () => {
 	};
 
 	const handleScoreCommand = (nick: string) => {
-		if (scoreCommandMode === TwitchMode.Whisper) {
-			const player = getPlayersFromNick([nick])[0];
-			if (!player) return;
-			twitchClient.current?.whisper(nick, `Tu es #${player.rank} [${player.score} point${player.score > 1 ? 's' : ''}]`);
-		} else if (scoreCommandMode === TwitchMode.Channel && twitchNick) {
+		if (scoreCommandMode === TwitchMode.Channel && twitchNick) {
 			if (!scoreCommandTimeout.current) {
 				scoreCommandTimeout.current = setTimeout(flushScoreCommands, SCORE_CMD_DELAY);
 			}
