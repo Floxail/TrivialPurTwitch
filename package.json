@@ -44,8 +44,6 @@
     "test": "react-scripts test",
     "test:api": "node --import ./tools/ts-resolve.mjs --test \"api/**/*.test.ts\"",
     "eject": "react-scripts eject",
-    "predeploy": "yarn run build",
-    "deploy": "gh-pages -d build",
     "lint": "oxlint"
   },
   "eslintConfig": {
