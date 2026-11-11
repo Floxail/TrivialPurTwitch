@@ -142,6 +142,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           sql: 'UPDATE questions SET box_name = ? WHERE box_name = ?',
           args: [newName.trim(), oldName.trim()],
         },
+        {
+          // Les sous-boîtes pointent vers le master par son nom
+          sql: 'UPDATE boxes SET parent_box = ? WHERE parent_box = ?',
+          args: [newName.trim(), oldName.trim()],
+        },
       ]);
 
       return res.status(200).json({ success: true, oldName: oldName.trim(), newName: newName.trim() });

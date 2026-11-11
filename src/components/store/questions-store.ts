@@ -387,7 +387,9 @@ export const useQuestionsStore = create<QuestionsData & QuestionsActions>()(
           q.boxName === oldName ? { ...q, boxName: newName } : q
         );
         const newBoxes = prevBoxes.map((b) =>
-          b.name === oldName ? { ...b, name: newName } : b
+          b.name === oldName ? { ...b, name: newName }
+          : b.parentBox === oldName ? { ...b, parentBox: newName }
+          : b
         );
         set({ questions: newQuestions, boxes: newBoxes });
         get().backup();
