@@ -84,6 +84,7 @@ export async function runMigrations(): Promise<void> {
     client.execute('ALTER TABLE pending_questions ADD COLUMN qcm_correct_indexes TEXT').catch(() => {}),
     client.execute('ALTER TABLE pending_questions ADD COLUMN image_url TEXT').catch(() => {}),
     client.execute('ALTER TABLE pending_questions ADD COLUMN answer_image_url TEXT').catch(() => {}),
+    client.execute('ALTER TABLE question_reports ADD COLUMN comment TEXT').catch(() => {}),
   ]);
 
   // Backfill created_at — après les ALTER TABLE (dépendance)

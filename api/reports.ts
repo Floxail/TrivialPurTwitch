@@ -3,6 +3,8 @@ import { requireAdminAuth, checkRateLimit, applyCors, LIMITS } from './_utils.js
 import { requireUser } from './_auth.js';
 import { getDb, runMigrations } from './_db.js';
 
+const REPORT_COMMENT_MAX = 200;
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   applyCors(res);
   if (req.method === 'OPTIONS') return res.status(204).end();
@@ -30,6 +32,7 @@ async function handleReports(req: VercelRequest, res: VercelResponse) {
 
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
     const { questionId, questionText, reason } = body;
+    const comment = String(body.comment ?? '').trim();
 
     if (!questionId || !questionText || !reason) {
       return res.status(400).json({ error: 'questionId, questionText et reason sont requis' });
@@ -40,21 +43,24 @@ async function handleReports(req: VercelRequest, res: VercelResponse) {
     }
 
     const validReasons = [
-      'question_incorrecte',
       'reponse_non_accepter',
       'categorie_incorrecte',
       'question_obsolete',
+      'autre',
     ];
     if (!validReasons.includes(reason)) {
       return res.status(400).json({ error: 'Raison invalide' });
+    }
+    if (comment.length > REPORT_COMMENT_MAX || (reason === 'autre' && !comment)) {
+      return res.status(400).json({ error: `Précision requise pour "Autre" (max ${REPORT_COMMENT_MAX} caractères)` });
     }
 
     const id = `report_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
 
     await database.execute({
-      sql: `INSERT INTO question_reports (id, question_id, question_text, reason, reported_by, reported_by_id)
-            VALUES (?, ?, ?, ?, ?, ?)`,
-      args: [id, questionId, questionText, reason, user.login, user.userId],
+      sql: `INSERT INTO question_reports (id, question_id, question_text, reason, comment, reported_by, reported_by_id)
+            VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      args: [id, questionId, questionText, reason, comment || null, user.login, user.userId],
     });
 
     return res.status(201).json({ success: true, id });
@@ -77,6 +83,7 @@ async function handleReports(req: VercelRequest, res: VercelResponse) {
       questionId: row.question_id,
       questionText: row.question_text,
       reason: row.reason,
+      comment: row.comment,
       reportedBy: row.reported_by,
       reportedById: row.reported_by_id,
       status: row.status,

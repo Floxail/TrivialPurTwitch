@@ -1,6 +1,6 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import React from 'react';
-import { apiCreateReport, type ReportReason } from 'services/api-reports-service';
+import React, { useState } from 'react';
+import { apiCreateReport, REPORT_COMMENT_MAX, type ReportReason } from 'services/api-reports-service';
 import { Question } from './store/questions-store';
 
 /** Labels des options QCM. Partagé avec quiz.tsx, qui les reprend dans les
@@ -39,10 +39,10 @@ type Props = {
 };
 
 const REPORT_REASONS: { reason: ReportReason; label: string }[] = [
-	{ reason: 'question_incorrecte', label: 'Question incorrecte' },
 	{ reason: 'reponse_non_accepter', label: 'Réponses non accepté' },
 	{ reason: 'categorie_incorrecte', label: 'Mauvaise catégorie' },
 	{ reason: 'question_obsolete', label: 'Question obsolète' },
+	{ reason: 'autre', label: 'Autre…' },
 ];
 
 /** Largeur de colonne Bootstrap selon le nombre d'options QCM. */
@@ -73,6 +73,29 @@ const QuizQuestionView = ({
 	reportError,
 	setReportError,
 }: Props) => {
+	// null = liste des motifs ; string = saisie libre du motif "Autre"
+	const [otherText, setOtherText] = useState<string | null>(null);
+
+	const closeReportMenu = () => {
+		setShowReportMenu(false);
+		setOtherText(null);
+	};
+
+	const sendReport = async (reason: ReportReason, comment?: string) => {
+		try {
+			await apiCreateReport({
+				questionId: question.id,
+				questionText: question.question,
+				reason,
+				comment,
+			});
+			setReportSent(true);
+		} catch (err: any) {
+			setReportError(err.message || 'Erreur lors du signalement');
+		}
+		closeReportMenu();
+	};
+
 	const correctIndexes = question.qcmCorrectIndexes
 		?? (question.qcmCorrectIndex !== undefined ? [question.qcmCorrectIndex] : []);
 
@@ -183,32 +206,45 @@ const QuizQuestionView = ({
 						<div className="report-options">
 							<div className="report-options-header">
 								<span>Signaler cette question</span>
-								<button className="report-close-btn" onClick={() => setShowReportMenu(false)}>✕</button>
+								<button className="report-close-btn" onClick={closeReportMenu}>✕</button>
 							</div>
-							<div className="report-options-list">
-								{REPORT_REASONS.map(({ reason, label }) => (
-									<button
-										key={reason}
-										className="report-option-btn"
-										onClick={async () => {
-											try {
-												await apiCreateReport({
-													questionId: question.id,
-													questionText: question.question,
-													reason,
-												});
-												setShowReportMenu(false);
-												setReportSent(true);
-											} catch (err: any) {
-												setReportError(err.message || 'Erreur lors du signalement');
-												setShowReportMenu(false);
-											}
-										}}
-									>
-										{label}
-									</button>
-								))}
-							</div>
+							{otherText === null ? (
+								<div className="report-options-list">
+									{REPORT_REASONS.map(({ reason, label }) => (
+										<button
+											key={reason}
+											className="report-option-btn"
+											onClick={() => (reason === 'autre' ? setOtherText('') : sendReport(reason))}
+										>
+											{label}
+										</button>
+									))}
+								</div>
+							) : (
+								<form
+									className="report-other-form"
+									onSubmit={(e) => {
+										e.preventDefault();
+										if (otherText.trim()) sendReport('autre', otherText.trim());
+									}}
+								>
+									<textarea
+										className="report-other-input"
+										value={otherText}
+										onChange={(e) => setOtherText(e.target.value)}
+										maxLength={REPORT_COMMENT_MAX}
+										rows={2}
+										placeholder="Décrivez le problème…"
+										aria-label="Précisez le problème"
+										autoFocus
+									/>
+									<div className="report-other-actions">
+										<span className="report-other-count">{otherText.length}/{REPORT_COMMENT_MAX}</span>
+										<button type="button" className="report-option-btn" onClick={() => setOtherText(null)}>Retour</button>
+										<button type="submit" className="report-option-btn" disabled={!otherText.trim()}>Envoyer</button>
+									</div>
+								</form>
+							)}
 						</div>
 					)}
 				</div>

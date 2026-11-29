@@ -475,6 +475,22 @@ a:hover {
   transition: all 150ms ease;
 }
 .report-option-btn:hover { background: rgba(var(--lumon-amber-rgb), 0.1); color: var(--lumon-amber); }
+.report-option-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.report-other-form { padding: 8px 12px; }
+.report-other-input {
+  width: 100%;
+  background: transparent;
+  border: 1px solid rgba(var(--lumon-amber-rgb), 0.25);
+  color: var(--lumon-text);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.75rem;
+  padding: 6px 8px;
+  resize: vertical;
+}
+.report-other-input:focus { outline: none; border-color: var(--lumon-amber); }
+.report-other-actions { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.report-other-actions .report-option-btn { flex: 0 0 auto; border: 1px solid rgba(var(--lumon-amber-rgb), 0.2); padding: 6px 12px; }
+.report-other-count { margin-right: auto; font-family: 'Share Tech Mono', monospace; font-size: 0.7rem; color: var(--lumon-text-dim); }
 .report-feedback { text-align: right; font-family: 'Share Tech Mono', monospace; font-size: 0.8rem; padding: 4px 0; }
 .report-feedback-success { color: var(--lumon-success); }
 .report-feedback-error { color: var(--lumon-amber); }

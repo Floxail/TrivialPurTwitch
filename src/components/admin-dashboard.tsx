@@ -283,6 +283,7 @@ const AdminDashboard = () => {
     reponse_non_accepter: 'Réponses non accepté',
     categorie_incorrecte: 'Catégorie incorrecte',
     question_obsolete: 'Question obsolète',
+    autre: 'Autre',
   };
 
   const handleResolveReport = async (reportId: string) => {
@@ -310,6 +311,25 @@ const AdminDashboard = () => {
       setError(err.message || 'Erreur');
     } finally {
       setProcessingIds(prev => { const n = new Set(prev); n.delete(reportId); return n; });
+    }
+  };
+
+  // Supprime la question signalée (boîte + DB) et clôt tous ses signalements en attente
+  const handleDeleteReportedQuestion = async (report: QuestionReport) => {
+    if (!window.confirm(`Supprimer définitivement la question « ${report.questionText} » ?`)) return;
+    const related = reports.filter(r => r.questionId === report.questionId);
+    setProcessingIds(prev => { const n = new Set(prev); related.forEach(r => n.add(r.id)); return n; });
+    try {
+      await useQuestionsStore.getState().deleteQuestion(report.questionId);
+      if (reportsFilter === 'pending') {
+        await Promise.all(related.map(r => apiResolveReport(r.id)));
+        setReports(prev => prev.filter(r => r.questionId !== report.questionId));
+      }
+      showSuccess('Question supprimée');
+    } catch (err: any) {
+      setError(err.message || 'Erreur lors de la suppression');
+    } finally {
+      setProcessingIds(prev => { const n = new Set(prev); related.forEach(r => n.delete(r.id)); return n; });
     }
   };
 
@@ -620,6 +640,11 @@ const AdminDashboard = () => {
                   <span className="terminal-badge terminal-badge-amber" style={{ fontSize: '0.7rem' }}>
                     {REASON_LABELS[report.reason] || report.reason}
                   </span>
+                  {report.comment && (
+                    <div style={{ fontSize: '0.75rem', opacity: 0.8, marginTop: 4, wordBreak: 'break-word' }}>
+                      « {report.comment} »
+                    </div>
+                  )}
                 </td>
                 <td style={{ fontSize: '0.8rem' }}>{report.reportedBy}</td>
                 <td style={{ fontSize: '0.75rem', opacity: 0.7 }}>
@@ -646,6 +671,15 @@ const AdminDashboard = () => {
                         Traité
                       </button>
                     )}
+                    <button
+                      className="terminal-btn terminal-btn-danger terminal-btn-sm"
+                      disabled={processingIds.has(report.id)}
+                      onClick={() => handleDeleteReportedQuestion(report)}
+                      title="Supprimer la question (boîte + base de données)"
+                    >
+                      <FontAwesomeIcon icon={['fas', 'skull-crossbones']} className="me-1" />
+                      Suppr. question
+                    </button>
                     <button
                       className="terminal-btn terminal-btn-danger terminal-btn-sm"
                       disabled={processingIds.has(report.id)}

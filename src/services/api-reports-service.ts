@@ -22,16 +22,21 @@ function getAdminHeaders(): Record<string, string> {
 }
 
 export type ReportReason =
-  | 'question_incorrecte'
   | 'reponse_non_accepter'
   | 'categorie_incorrecte'
-  | 'question_obsolete';
+  | 'question_obsolete'
+  | 'autre';
+
+/** Doit rester aligné avec REPORT_COMMENT_MAX dans api/reports.ts */
+export const REPORT_COMMENT_MAX = 200;
 
 export interface QuestionReport {
   id: string;
   questionId: string;
   questionText: string;
-  reason: ReportReason;
+  /** string : anciens signalements peuvent porter un motif retiré (ex. question_incorrecte) */
+  reason: ReportReason | string;
+  comment: string | null;
   reportedBy: string;
   reportedById: string;
   status: 'pending' | 'resolved';
@@ -44,6 +49,7 @@ export async function apiCreateReport(payload: {
   questionId: string;
   questionText: string;
   reason: ReportReason;
+  comment?: string;
 }): Promise<{ success: boolean; id: string }> {
   const res = await fetch('/api/reports', {
     method: 'POST',
