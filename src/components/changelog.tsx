@@ -5,6 +5,16 @@ const Changelog = ({ show, onClose }: any) => {
   return (
     <Modal scrollable={true} show={show} centered size="lg" dialogClassName="changelog-modal">
       <Modal.Body>
+        <h3><u>03/12/2026</u></h3>
+        <br />
+        <h5 className="h5-with-line">Délai d'acceptation corrigé</h5>
+        <br />
+        <ul>
+          <li>Le délai d'acceptation est enfin appliqué : après la première bonne réponse, le timer est raccourci au délai choisi au lieu de continuer jusqu'au bout</li>
+          <li>Le timer n'est jamais rallongé : s'il reste moins de temps que le délai, il garde son temps restant</li>
+          <li>Réglable de <b>1 à 10 secondes</b> (5 s par défaut), pour garder une courte fenêtre aux suivants</li>
+        </ul>
+        <br />
         <h3><u>13/10/2026</u></h3>
         <br />
         <h5 className="h5-with-line">Connexion avec Discord ou Google</h5>

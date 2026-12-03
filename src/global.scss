@@ -356,6 +356,11 @@ svg {
   margin: auto;
   padding: 20px;
 
+  // Fond --lumon-void à 80 % : les variantes .terminal-alert-* (5 %) rendaient le texte illisible
+  &.terminal-alert {
+    background-color: rgba(0, 11, 15, 0.8);
+  }
+
   li {
     text-align: left;
   }

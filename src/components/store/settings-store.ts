@@ -63,9 +63,13 @@ export const useSettingsStore = create<SettingsData & ExtraSettingsData & Action
     {
       name: 'settings_storage',
       // v1 : mode « chuchotement » (2) retiré avec le scope whispers:edit → bascule sur le tchat
-      version: 1,
+      // v2 : délai d'acceptation borné à 1–10 s (ancien slider 0–20)
+      version: 2,
       migrate: (persisted: any) => {
         if (persisted?.scoreCommandMode === 2) persisted.scoreCommandMode = TwitchMode.Channel;
+        if (typeof persisted?.acceptanceDelay === 'number') {
+          persisted.acceptanceDelay = Math.min(10, Math.max(1, persisted.acceptanceDelay));
+        }
         return persisted;
       },
       onRehydrateStorage: () => {

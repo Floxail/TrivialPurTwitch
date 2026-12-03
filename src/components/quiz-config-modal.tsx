@@ -167,7 +167,7 @@ const QuizConfigModal = ({
 									Délai d'acceptation
 									<span>{overrides.acceptanceDelay} s</span>
 								</Form.Label>
-								<Form.Range value={overrides.acceptanceDelay} onChange={(e) => onOverrideChange('acceptanceDelay', e.target.valueAsNumber)} min={0} max={20} />
+								<Form.Range value={overrides.acceptanceDelay} onChange={(e) => onOverrideChange('acceptanceDelay', e.target.valueAsNumber)} min={1} max={10} />
 							</Form.Group>
 						</Col>
 						<Col md={6}>

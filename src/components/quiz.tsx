@@ -24,7 +24,7 @@ const LAUNCH_COUNTDOWN_S = 10;
 
 const Quiz = () => {
 	const twitchClient = useRef<Client | null>(null);
-	const twitchCallbackRef = useRef<(nick: string, tid: string, msg: string) => void>(() => {});
+	const twitchCallbackRef = useRef<(nick: string, tid: string, msg: string, sentAt: number) => void>(() => {});
 	const questionTimer = useRef<number | null>(null); // requestAnimationFrame ID
 	const timerEndTime = useRef<number>(0); // timestamp de fin du timer
 	const timerCircleRef = useRef<SVGCircleElement | null>(null); // ref directe sur le cercle SVG
@@ -87,6 +87,9 @@ const Quiz = () => {
 	const strictSpellingRef = useRef(false);
 	const altAnswerPointsRef = useRef(false);
 	const activeGracePeriodMsRef = useRef(gracePeriodMs_setting);
+	const activeAcceptanceDelayRef = useRef(acceptanceDelay_setting);
+	// Début de la question : timerEndTime est raccourci par le délai d'acceptation, il ne sert plus de référence
+	const questionStartTimeRef = useRef(0);
 	// Track des joueurs ayant déjà été pénalisés ce tour (une seule pénalité par question)
 	const penalizedRef = useRef<Set<string>>(new Set());
 	// File d'attente des pénalités à appliquer au moment de la révélation (pas avant)
@@ -97,7 +100,8 @@ const Quiz = () => {
 
 	// Refs pour éviter les problèmes de closure dans onProposition
 	const questionRevealedRef = useRef(false);
-	const currentAnswerersRef = useRef<{ nick: string; isFirst: boolean; answeredAt: number; isAlternative?: boolean }[]>([]);
+	// sentAt = horodatage serveur Twitch (tmi-sent-ts), answeredAt = horloge locale (durée de réponse)
+	const currentAnswerersRef = useRef<{ nick: string; isFirst: boolean; answeredAt: number; sentAt: number; isAlternative?: boolean }[]>([]);
 	// Track des tentatives QCM (un viewer ne peut répondre qu'une seule fois en QCM)
 	const qcmAttemptsRef = useRef<Set<string>>(new Set());
 	// Track des mauvaises tentatives en mode libre (pour le bonus "sans essai raté")
@@ -189,6 +193,7 @@ const Quiz = () => {
 	useEffect(() => { strictSpellingRef.current = strictSpelling; }, [strictSpelling]);
 	useEffect(() => { altAnswerPointsRef.current = altAnswerPoints; }, [altAnswerPoints]);
 	useEffect(() => { activeGracePeriodMsRef.current = activeGracePeriodMs; }, [activeGracePeriodMs]);
+	useEffect(() => { activeAcceptanceDelayRef.current = activeAcceptanceDelay; }, [activeAcceptanceDelay]);
 
 	// Réinitialiser les overrides à l'ouverture du popup (depuis les settings actuels)
 	const [prevShowModeSelector, setPrevShowModeSelector] = useState(false);
@@ -290,7 +295,10 @@ const Quiz = () => {
 		twitchClient.current.on('message', (_channel: any, _tags: any, _message: any, _self: any) => {
 			if (_self) return;
 			if (_tags['message-type'] !== 'whisper') {
-				return twitchCallbackRef.current(_tags['display-name'], _tags['user-id'], _message);
+				// Heure d'envoi côté Twitch : l'arrivée dans le navigateur subit la gigue réseau
+				// (un message retardé puis un autre à l'heure arrivent rapprochés → clémence faussée)
+				const sentAt = Number(_tags['tmi-sent-ts']) || Date.now();
+				return twitchCallbackRef.current(_tags['display-name'], _tags['user-id'], _message, sentAt);
 			}
 		});
 
@@ -308,7 +316,8 @@ const Quiz = () => {
 
 		// Réinitialiser les états
 		setTimeLeft(questionTimeLimit);
-		timerEndTime.current = Date.now() + questionTimeLimit * 1000;
+		questionStartTimeRef.current = Date.now();
+		timerEndTime.current = questionStartTimeRef.current + questionTimeLimit * 1000;
 		currentAnswerersRef.current = [];
 		lastAnswerersRef.current = [];
 		qcmAttemptsRef.current = new Set(); // Reset des tentatives QCM
@@ -378,7 +387,7 @@ const Quiz = () => {
 				? currentQuizState.answers.get(previousQuestionIndex) || []
 				: [];
 
-			const questionStartTime = timerEndTime.current - questionTimeLimit * 1000;
+			const questionStartTime = questionStartTimeRef.current;
 			const answers = finalAnswerers.map((answerer, index) => {
 				const isCombo = previousAnswerers.includes(answerer.nick);
 				const elapsed = answerer.answeredAt ? answerer.answeredAt - questionStartTime : 0;
@@ -453,7 +462,7 @@ const Quiz = () => {
 		}
 	};
 
-	const onProposition = (nick: string, tid: string, message: string) => {
+	const onProposition = (nick: string, tid: string, message: string, sentAt: number) => {
 		// Commande !score - toujours traitée, même entre les questions
 		if (message.toLowerCase() === '!score') {
 			handleScoreCommand(nick);
@@ -536,9 +545,13 @@ const Quiz = () => {
 			if (result.isCorrect) {
 				initPlayer(nick, tid);
 				const now = Date.now();
-				const firstAnsweredAt = currentAnswerersRef.current.length > 0 ? currentAnswerersRef.current[0].answeredAt : null;
-				const isFirst = firstAnsweredAt === null || (now - firstAnsweredAt) <= activeGracePeriodMsRef.current;
-				const newAnswerer = { nick, isFirst, answeredAt: now, isAlternative: result.isAlternative };
+				const firstSentAt = currentAnswerersRef.current.length > 0 ? currentAnswerersRef.current[0].sentAt : null;
+				const isFirst = firstSentAt === null || (sentAt - firstSentAt) <= activeGracePeriodMsRef.current;
+				const newAnswerer = { nick, isFirst, answeredAt: now, sentAt, isAlternative: result.isAlternative };
+				// Première bonne réponse : il ne reste que le délai d'acceptation (sans jamais rallonger le timer)
+				if (firstSentAt === null && !unlimitedTimerRef.current && activeAcceptanceDelayRef.current > 0) {
+					timerEndTime.current = Math.min(timerEndTime.current, now + activeAcceptanceDelayRef.current * 1000);
+				}
 				currentAnswerersRef.current = [...currentAnswerersRef.current, newAnswerer];
 			} else if (penalizeWrongRef.current && !penalizedRef.current.has(nick)) {
 				// Pénalité différée : enregistrée maintenant, appliquée à la révélation
