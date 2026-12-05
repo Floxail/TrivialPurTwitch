@@ -14,6 +14,7 @@ export type QuizOverrides = {
 	unlimitedTimer: boolean;
 	strictSpelling: boolean;
 	altAnswerPoints: boolean;
+	shortenAfterFirst: boolean;
 };
 
 type Props = {
@@ -138,6 +139,7 @@ const QuizConfigModal = ({
 								/>
 							</Form.Group>
 							<Toggle id="unlimitedTimer" label="Timer illimité" hint="Pas de compte à rebours : vous révélez la réponse manuellement" {...toggle} />
+							<Toggle id="shortenAfterFirst" label="Écourter après la 1re réponse" hint={`Après la première bonne réponse, le timer passe au délai d'acceptation (${overrides.acceptanceDelay} s, réglable dans Avancé). Sans effet en timer illimité.`} {...toggle} />
 						</section>
 					</Col>
 
@@ -158,18 +160,20 @@ const QuizConfigModal = ({
 
 				<details className="quiz-config-advanced">
 					<summary>
-						Avancé <span>· délai {overrides.acceptanceDelay} s · clémence {formatSeconds(overrides.gracePeriodMs)}</span>
+						Avancé <span>{overrides.shortenAfterFirst && `· délai ${overrides.acceptanceDelay} s `}· clémence {formatSeconds(overrides.gracePeriodMs)}</span>
 					</summary>
 					<Row className="g-3 mt-1">
-						<Col md={6}>
-							<Form.Group controlId="quizAcceptanceDelay">
-								<Form.Label className="quiz-config-range-label">
-									Délai d'acceptation
-									<span>{overrides.acceptanceDelay} s</span>
-								</Form.Label>
-								<Form.Range value={overrides.acceptanceDelay} onChange={(e) => onOverrideChange('acceptanceDelay', e.target.valueAsNumber)} min={1} max={10} />
-							</Form.Group>
-						</Col>
+						{overrides.shortenAfterFirst && (
+							<Col md={6}>
+								<Form.Group controlId="quizAcceptanceDelay">
+									<Form.Label className="quiz-config-range-label">
+										Délai d'acceptation
+										<span>{overrides.acceptanceDelay} s</span>
+									</Form.Label>
+									<Form.Range value={overrides.acceptanceDelay} onChange={(e) => onOverrideChange('acceptanceDelay', e.target.valueAsNumber)} min={1} max={10} />
+								</Form.Group>
+							</Col>
+						)}
 						<Col md={6}>
 							<Form.Group controlId="quizGracePeriod">
 								<Form.Label className="quiz-config-range-label" title="Temps supplémentaire accordé pour partager la place de 1er">

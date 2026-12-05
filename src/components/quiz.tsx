@@ -78,6 +78,7 @@ const Quiz = () => {
 	const [unlimitedTimer, setUnlimitedTimer] = useState(false);
 	const [strictSpelling, setStrictSpelling] = useState(false);
 	const [altAnswerPoints, setAltAnswerPoints] = useState(false);
+	const [shortenAfterFirst, setShortenAfterFirst] = useState(false);
 	const questionTimeLimit = activeQuestionTimeLimit;
 	const [timeLeft, setTimeLeft] = useState(questionTimeLimit);
 	// Refs pour lecture dans onProposition (évite closure stale)
@@ -86,6 +87,7 @@ const Quiz = () => {
 	const unlimitedTimerRef = useRef(false);
 	const strictSpellingRef = useRef(false);
 	const altAnswerPointsRef = useRef(false);
+	const shortenAfterFirstRef = useRef(false);
 	const activeGracePeriodMsRef = useRef(gracePeriodMs_setting);
 	const activeAcceptanceDelayRef = useRef(acceptanceDelay_setting);
 	// Début de la question : timerEndTime est raccourci par le délai d'acceptation, il ne sert plus de référence
@@ -147,6 +149,7 @@ const Quiz = () => {
 		unlimitedTimer,
 		strictSpelling,
 		altAnswerPoints,
+		shortenAfterFirst,
 	};
 
 	const handleOverrideChange = useCallback(<K extends keyof QuizOverrides>(key: K, value: QuizOverrides[K]) => {
@@ -159,6 +162,7 @@ const Quiz = () => {
 			case 'unlimitedTimer': setUnlimitedTimer(value as boolean); break;
 			case 'strictSpelling': setStrictSpelling(value as boolean); break;
 			case 'altAnswerPoints': setAltAnswerPoints(value as boolean); break;
+			case 'shortenAfterFirst': setShortenAfterFirst(value as boolean); break;
 		}
 	}, []);
 
@@ -192,6 +196,7 @@ const Quiz = () => {
 	useEffect(() => { unlimitedTimerRef.current = unlimitedTimer; }, [unlimitedTimer]);
 	useEffect(() => { strictSpellingRef.current = strictSpelling; }, [strictSpelling]);
 	useEffect(() => { altAnswerPointsRef.current = altAnswerPoints; }, [altAnswerPoints]);
+	useEffect(() => { shortenAfterFirstRef.current = shortenAfterFirst; }, [shortenAfterFirst]);
 	useEffect(() => { activeGracePeriodMsRef.current = activeGracePeriodMs; }, [activeGracePeriodMs]);
 	useEffect(() => { activeAcceptanceDelayRef.current = activeAcceptanceDelay; }, [activeAcceptanceDelay]);
 
@@ -205,6 +210,7 @@ const Quiz = () => {
 			setOnlyOneAnswer(false);
 			setPenalizeWrong(false);
 			setAltAnswerPoints(false);
+			setShortenAfterFirst(false);
 
 			// Sync historique depuis Turso (max une fois par minute)
 			if (Date.now() - lastHistorySyncRef.current > 60_000) {
@@ -548,8 +554,8 @@ const Quiz = () => {
 				const firstSentAt = currentAnswerersRef.current.length > 0 ? currentAnswerersRef.current[0].sentAt : null;
 				const isFirst = firstSentAt === null || (sentAt - firstSentAt) <= activeGracePeriodMsRef.current;
 				const newAnswerer = { nick, isFirst, answeredAt: now, sentAt, isAlternative: result.isAlternative };
-				// Première bonne réponse : il ne reste que le délai d'acceptation (sans jamais rallonger le timer)
-				if (firstSentAt === null && !unlimitedTimerRef.current && activeAcceptanceDelayRef.current > 0) {
+				// Option « Écourter après la 1re réponse » : il ne reste que le délai d'acceptation (jamais rallongé)
+				if (firstSentAt === null && shortenAfterFirstRef.current && !unlimitedTimerRef.current) {
 					timerEndTime.current = Math.min(timerEndTime.current, now + activeAcceptanceDelayRef.current * 1000);
 				}
 				currentAnswerersRef.current = [...currentAnswerersRef.current, newAnswerer];

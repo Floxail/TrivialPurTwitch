@@ -10,9 +10,10 @@ const Changelog = ({ show, onClose }: any) => {
         <h5 className="h5-with-line">Délai d'acceptation corrigé</h5>
         <br />
         <ul>
-          <li>Le délai d'acceptation est enfin appliqué : après la première bonne réponse, le timer est raccourci au délai choisi au lieu de continuer jusqu'au bout</li>
-          <li>Le timer n'est jamais rallongé : s'il reste moins de temps que le délai, il garde son temps restant</li>
-          <li>Réglable de <b>1 à 10 secondes</b> (5 s par défaut), pour garder une courte fenêtre aux suivants</li>
+          <li>Le délai d'acceptation n'était jamais appliqué : il devient l'option <b>Écourter après la 1re réponse</b> dans la configuration du quiz</li>
+          <li>Option cochée : après la première bonne réponse, le timer passe au délai choisi (jamais rallongé)</li>
+          <li>Option décochée (par défaut) : le timer va jusqu'au bout, comme avant</li>
+          <li>Délai réglable de <b>1 à 10 secondes</b> (5 s par défaut), pour garder une courte fenêtre aux suivants</li>
         </ul>
         <br />
         <h3><u>13/10/2026</u></h3>
