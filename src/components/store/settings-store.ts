@@ -34,7 +34,7 @@ const initialState: SettingsData & ExtraSettingsData = {
   addEveryUser: true,
   chatNotifications: true,
   previewGuessNumber: false,
-  acceptanceDelay: 5,
+  acceptanceDelay: 10,
   questionTimeLimit: 30,
   scoreCommandMode: TwitchMode.Channel,
   gracePeriodMs: DEFAULT_FIRST_GRACE_MS,
@@ -64,11 +64,12 @@ export const useSettingsStore = create<SettingsData & ExtraSettingsData & Action
       name: 'settings_storage',
       // v1 : mode « chuchotement » (2) retiré avec le scope whispers:edit → bascule sur le tchat
       // v2 : délai d'acceptation borné à 1–10 s (ancien slider 0–20)
-      version: 2,
+      // v3 : délai d'acceptation borné à 5–20 s
+      version: 3,
       migrate: (persisted: any) => {
         if (persisted?.scoreCommandMode === 2) persisted.scoreCommandMode = TwitchMode.Channel;
         if (typeof persisted?.acceptanceDelay === 'number') {
-          persisted.acceptanceDelay = Math.min(10, Math.max(1, persisted.acceptanceDelay));
+          persisted.acceptanceDelay = Math.min(20, Math.max(5, persisted.acceptanceDelay));
         }
         return persisted;
       },

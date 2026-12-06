@@ -62,7 +62,7 @@ const Settings = () => {
 
           <Form.Group className="mb-3" controlId="formGroupAcceptance">
             <Form.Label>Délai d'acceptation de la réponse</Form.Label>
-            <Form.Range onChange={(e) => setAcceptanceDelay(e.target.valueAsNumber)} value={acceptanceDelay} style={{ width: '100%' }} min={1} max={10} />
+            <Form.Range onChange={(e) => setAcceptanceDelay(e.target.valueAsNumber)} value={acceptanceDelay} style={{ width: '100%' }} min={5} max={20} />
             <Form.Label style={{ width: '100%', textAlign: 'center', marginTop: '-10px' }}><i>{acceptanceDelay} seconde{acceptanceDelay > 1 ? 's' : ''}</i></Form.Label>
           </Form.Group>
 

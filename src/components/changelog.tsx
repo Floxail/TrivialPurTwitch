@@ -13,7 +13,7 @@ const Changelog = ({ show, onClose }: any) => {
           <li>Le délai d'acceptation n'était jamais appliqué : il devient l'option <b>Écourter après la 1re réponse</b> dans la configuration du quiz</li>
           <li>Option cochée : après la première bonne réponse, le timer passe au délai choisi (jamais rallongé)</li>
           <li>Option décochée (par défaut) : le timer va jusqu'au bout, comme avant</li>
-          <li>Délai réglable de <b>1 à 10 secondes</b> (5 s par défaut), pour garder une courte fenêtre aux suivants</li>
+          <li>Délai réglable de <b>5 à 20 secondes</b> (10 s par défaut), pour garder une courte fenêtre aux suivants</li>
         </ul>
         <br />
         <h3><u>13/10/2026</u></h3>
